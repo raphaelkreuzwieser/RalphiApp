@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3000 420" width="3000" height="420">
+<rect x="0" y="40" width="3000" height="26" rx="13" fill="#E2131E"/><rect x="0" y="80" width="3000" height="26" rx="13" fill="#2AA7DE"/>
+<text x="1500" y="300" text-anchor="middle" font-family="Inter" font-weight="900" font-style="italic" font-size="190" letter-spacing="30" fill="#fff">APRÈS-SKI ★ CREW</text>
+<rect x="0" y="334" width="3000" height="26" rx="13" fill="#2AA7DE"/><rect x="0" y="374" width="3000" height="26" rx="13" fill="#E2131E" transform="translate(0,-374) translate(0,374)"/>
+</svg>
