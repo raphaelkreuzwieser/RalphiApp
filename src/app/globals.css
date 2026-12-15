@@ -87,3 +87,16 @@ body {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
+
+/* Shot-Bar: Fläschchen wackeln beim Drüberfahren leicht (wie an der Stange) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shot-swing:hover img {
+    animation: shot-swing 0.9s ease-in-out;
+  }
+}
+@keyframes shot-swing {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 4deg; }
+  60% { rotate: -3deg; }
+  85% { rotate: 1deg; }
+}

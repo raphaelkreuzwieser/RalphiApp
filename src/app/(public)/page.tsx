@@ -4,6 +4,7 @@ import { LOGOS, EXTERNAL_LINKS, AGE_NOTICE } from "@/lib/assets";
 import { Card, Btn, SectionTitle } from "@/components/ui";
 import { LedTime } from "@/components/LedTime";
 import { ScrollHero3D } from "@/components/ScrollHero3D";
+import { ShotBar } from "@/components/ShotBar";
 import { getRanking } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,10 @@ export default async function LandingPage() {
           </Link>
         </div>
       </div>
+
+      {/* Shot-Bar: die echten Fläschchen zum Durchwischen */}
+      <SectionTitle>Die Shot-Bar</SectionTitle>
+      <ShotBar />
 
       {/* So funktioniert's */}
       <SectionTitle>So funktioniert&apos;s</SectionTitle>
