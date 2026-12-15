@@ -22,7 +22,8 @@ const config: Config = {
           dark: "#B01528",
         },
         bussi: "#FF8FA3", // Bussi-Rosa (Akzente, Social)
-        gold: "#FFB347", // Zeitmessung, Admin, Auszeichnungen
+        gold: "#FFB347", // Admin, Auszeichnungen
+        led: "#FF3B30", // Zeitmessung – rotes 7-Segment-Display wie am echten SpeedPad
         creme: "#FFF3EE", // Text
         muted: "#B98E97", // Sekundärtext
       },
@@ -39,7 +40,7 @@ const config: Config = {
         app: "430px", // Ziel-Viewport, zentriert auf Desktop
       },
       boxShadow: {
-        led: "0 0 12px rgba(255,179,71,0.55)",
+        led: "0 0 12px rgba(255,59,48,0.6)",
       },
     },
   },

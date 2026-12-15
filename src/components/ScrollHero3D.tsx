@@ -336,12 +336,7 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                   transform: "translateZ(1px)",
                 }}
               >
-                {/* Echtes Pad: rote 7-Segment-Anzeige (App-Zeiten bleiben Gold) */}
-                <span
-                  ref={padLedRef}
-                  className="font-mono text-[19px] font-extrabold leading-none tabular-nums"
-                  style={{ color: "#FF3B30", textShadow: "0 0 8px rgba(255,59,48,0.8)" }}
-                >
+                <span ref={padLedRef} className="led text-[19px] leading-none">
                   0,00
                 </span>
               </div>
