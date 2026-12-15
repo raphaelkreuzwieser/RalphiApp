@@ -109,6 +109,7 @@ export function ScrollHero3D({ record }: { record: number | null }) {
   const heroLiquidRef = useRef<HTMLDivElement | null>(null);
   const heroCapRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
+  const contactGlowRef = useRef<HTMLDivElement>(null);
   const sideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lightRefs = useRef<(HTMLDivElement | null)[]>([]);
   const padLedRef = useRef<HTMLSpanElement>(null);
@@ -184,6 +185,9 @@ export function ScrollHero3D({ record }: { record: number | null }) {
       }
       if (heroLiquidRef.current) {
         heroLiquidRef.current.style.transform = `scaleY(${1 - drink})`;
+      }
+      if (contactGlowRef.current) {
+        contactGlowRef.current.style.opacity = String(range(p, 0.5, 0.52));
       }
       if (shadowRef.current) {
         const onPad = clamp(1 - lift / 160);
@@ -332,7 +336,12 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                   transform: "translateZ(1px)",
                 }}
               >
-                <span ref={padLedRef} className="led text-[19px] leading-none">
+                {/* Echtes Pad: rote 7-Segment-Anzeige (App-Zeiten bleiben Gold) */}
+                <span
+                  ref={padLedRef}
+                  className="font-mono text-[19px] font-extrabold leading-none tabular-nums"
+                  style={{ color: "#FF3B30", textShadow: "0 0 8px rgba(255,59,48,0.8)" }}
+                >
                   0,00
                 </span>
               </div>
@@ -358,6 +367,20 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                   />
                 ))}
               </div>
+
+              {/* Kontaktpunkte leuchten grün, sobald die Flasche gehoben wird */}
+              <div
+                ref={contactGlowRef}
+                className="absolute rounded-full opacity-0"
+                style={{
+                  width: 70,
+                  height: 70,
+                  left: cx - 35,
+                  top: cy - 35,
+                  transform: "translateZ(1px)",
+                  background: "radial-gradient(closest-side, rgba(120,255,150,1), rgba(59,227,107,0.6) 45%, transparent)",
+                }}
+              />
 
               {/* Schatten der Flasche */}
               <div
