@@ -32,12 +32,12 @@ const LIGHTS = { l: 29.5, t: 86.1, w: 39.7, h: 6.2 };
 
 /** ShotRace-Fläschchen (Farben wie im Shop-Mix) */
 const SIDE_BOTTLES = [
-  { liquid: "#38B6FF", cap: "#2A7FD4" }, // Ice
-  { liquid: "#F4F1F6", cap: "#8E5BC9" }, // Sahne
-  { liquid: "#F08A2C", cap: "#B85A12" }, // Feige
-  { liquid: "#E8283C", cap: "#B01528" }, // Kirsch
+  { liquid: "#38B6FF", cap: "#2A7FD4", label: "#BDE6FF" }, // Ice
+  { liquid: "#F4F1F6", cap: "#8E5BC9", label: "#D9C6F0" }, // Sahne
+  { liquid: "#F08A2C", cap: "#B85A12", label: "#F6C089" }, // Feige
+  { liquid: "#E8283C", cap: "#B01528", label: "#F49AA5" }, // Kirsch
 ];
-const HERO_BOTTLE = { liquid: "#B6E62E", cap: "#6CC024" }; // Sauer
+const HERO_BOTTLE = { liquid: "#5BD62A", cap: "#3FB31C", label: "#D7E83A" }; // Sauer
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -54,33 +54,46 @@ const CAPTIONS: { from: number; to: number; text: string; sub?: string }[] = [
 function Bottle({
   liquid,
   cap,
+  label,
   liquidRef,
+  capRef,
 }: {
   liquid: string;
   cap: string;
+  label: string;
   liquidRef?: (el: HTMLDivElement | null) => void;
+  capRef?: (el: HTMLDivElement | null) => void;
 }) {
+  // Klarglas-Fläschchen wie die ShotRace Shots: langer Hals, Schraubdeckel,
+  // Etikett unten am Bauch.
   return (
-    <div className="relative h-[74px] w-[26px]">
-      {/* Kapsel */}
-      <div className="absolute left-[7px] top-0 h-[10px] w-[12px] rounded-[3px]" style={{ background: cap }} />
-      {/* Hals */}
-      <div className="absolute left-[8px] top-[9px] h-[13px] w-[10px] bg-white/25" />
-      {/* Körper */}
-      <div className="absolute bottom-0 left-0 h-[54px] w-[26px] overflow-hidden rounded-b-[4px] rounded-t-[9px] bg-white/20">
+    <div className="relative h-[82px] w-[26px]">
+      {/* Glas: Hals + Schulter + Bauch */}
+      <div className="absolute left-[8.5px] top-[9px] h-[24px] w-[9px] rounded-t-[2px] bg-white/25" />
+      <div className="absolute bottom-0 left-0 h-[52px] w-[26px] overflow-hidden rounded-b-[5px] rounded-t-[12px] bg-white/20">
         <div
           ref={liquidRef}
-          className="absolute inset-x-0 bottom-0 top-[6px] origin-bottom"
-          style={{ background: `linear-gradient(90deg, ${liquid}cc, ${liquid} 45%, ${liquid}bb)` }}
+          className="absolute inset-x-0 bottom-0 top-[4px] origin-bottom"
+          style={{ background: `linear-gradient(90deg, ${liquid}bb, ${liquid} 45%, ${liquid}aa)` }}
         />
         {/* Etikett */}
-        <div className="absolute inset-x-[2px] top-[20px] h-[18px] rounded-[2px] bg-white/85">
-          <div className="mx-auto mt-[4px] h-[3px] w-[16px] rounded bg-rot" />
-          <div className="mx-auto mt-[2px] h-[2px] w-[12px] rounded bg-black/40" />
+        <div
+          className="absolute inset-x-0 bottom-[4px] h-[26px] rounded-[2px]"
+          style={{ background: `linear-gradient(180deg, ${label}, ${label}dd)` }}
+        >
+          <div className="mx-auto mt-[4px] h-[7px] w-[7px] rounded-full bg-white/80" />
+          <div className="mx-auto mt-[3px] h-[3px] w-[16px] rounded bg-rot" />
+          <div className="mx-auto mt-[2px] h-[2px] w-[11px] rounded bg-black/40" />
         </div>
         {/* Glanzkante */}
-        <div className="absolute bottom-1 left-[4px] top-2 w-[3px] rounded bg-white/45" />
+        <div className="absolute bottom-1 left-[4px] top-2 w-[3px] rounded bg-white/50" />
       </div>
+      {/* Schraubdeckel */}
+      <div
+        ref={capRef}
+        className="absolute left-[7px] top-0 h-[11px] w-[12px] rounded-[3px]"
+        style={{ background: `linear-gradient(90deg, ${cap}, ${cap}cc)`, boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.2)" }}
+      />
     </div>
   );
 }
@@ -94,6 +107,7 @@ export function ScrollHero3D({ record }: { record: number | null }) {
   const padRef = useRef<HTMLDivElement>(null);
   const heroBottleRef = useRef<HTMLDivElement>(null);
   const heroLiquidRef = useRef<HTMLDivElement | null>(null);
+  const heroCapRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const sideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const lightRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -149,13 +163,21 @@ export function ScrollHero3D({ record }: { record: number | null }) {
         el.style.transform = `translate3d(0, 0, ${lerp(380, 0, t)}px) rotateX(-90deg) rotateZ(${lerp(40, 0, t)}deg)`;
       });
 
-      // 3) Haupt-Flasche landet auf dem Pad, dann 4) hoch – ex – zurück
+      // 3) Haupt-Flasche landet auf dem Pad, dann 4) wie beim echten Lauf:
+      //    hoch – Deckel auf – ex – Deckel zu – zurück aufs Pad
       const drop = easeOut(range(p, 0.35, 0.42));
-      const up = ease(range(p, 0.5, 0.56));
-      const drink = ease(range(p, 0.56, 0.68));
-      const down = ease(range(p, 0.7, 0.78));
+      const up = ease(range(p, 0.5, 0.54));
+      const capOff = ease(range(p, 0.54, 0.57));
+      const drink = ease(range(p, 0.57, 0.65));
+      const unTilt = ease(range(p, 0.65, 0.68));
+      const capOn = ease(range(p, 0.68, 0.71));
+      const down = ease(range(p, 0.72, 0.78));
       const lift = (1 - drop) * 420 + (up - down) * 110;
-      const bottleTilt = (drink - down) * 125;
+      const bottleTilt = (drink - unTilt) * 125;
+      if (heroCapRef.current) {
+        const off = capOff - capOn;
+        heroCapRef.current.style.transform = `translate(${off * 22}px, ${-off * 16}px) rotate(${off * 200}deg)`;
+      }
       if (heroBottleRef.current) {
         heroBottleRef.current.style.opacity = String(drop > 0 ? 1 : 0);
         heroBottleRef.current.style.transform = `translate3d(0, 0, ${lift}px) rotateX(-90deg) rotateZ(${bottleTilt}deg)`;
@@ -168,15 +190,22 @@ export function ScrollHero3D({ record }: { record: number | null }) {
         shadowRef.current.style.opacity = String(drop > 0 ? 0.25 + 0.5 * onPad : 0);
       }
 
-      // Die 5 Lichter unten gehen an, sobald die Flasche steht
+      // Die 5 Lichter wie am echten Pad:
+      // Flasche steht → rotes Lauflicht (bereit), Flasche hoch → alle grün,
+      // leere Flasche zurück → grün blinkend (Zeit steht)
+      const chase = Math.floor(p * 220) % 5;
+      const blinkOn = Math.floor(p * 140) % 2 === 0;
       lightRefs.current.forEach((el, i) => {
         if (!el) return;
-        const on = p >= 0.42 + i * 0.015;
-        el.style.background = on ? "#E8283C" : "transparent";
-        el.style.boxShadow = on ? "0 0 10px #E8283C" : "none";
+        let color: string | null = null;
+        if (p >= 0.42 && p < 0.5) color = i === chase ? "#E8283C" : null;
+        else if (p >= 0.5 && p < 0.78) color = "#3BE36B";
+        else if (p >= 0.78) color = p > 0.88 || blinkOn ? "#3BE36B" : null;
+        el.style.background = color ?? "transparent";
+        el.style.boxShadow = color ? `0 0 10px ${color}` : "none";
       });
 
-      // Zeit läuft, während die Flasche vom Pad ist
+      // Zeit läuft, solange die Flasche vom Pad ist
       const race = range(p, 0.5, 0.78);
       const time = formatSeconds(target * race, { withUnit: false });
       if (padLedRef.current) padLedRef.current.textContent = time;
@@ -350,7 +379,7 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                 className="absolute opacity-0"
                 style={{
                   left: cx - 13,
-                  top: cy - 74,
+                  top: cy - 82,
                   transformOrigin: "50% 100%",
                   transformStyle: "preserve-3d",
                 }}
@@ -359,6 +388,9 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                   {...HERO_BOTTLE}
                   liquidRef={(el) => {
                     heroLiquidRef.current = el;
+                  }}
+                  capRef={(el) => {
+                    heroCapRef.current = el;
                   }}
                 />
               </div>
@@ -373,7 +405,7 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                   className="absolute opacity-0"
                   style={{
                     left: PW / 2 - 13 + (i - 1.5) * 44,
-                    top: PH + 26 - 74,
+                    top: PH + 26 - 82,
                     transformOrigin: "50% 100%",
                   }}
                 >
@@ -406,7 +438,7 @@ export function ScrollHero3D({ record }: { record: number | null }) {
         {/* Live-Zeit während des Laufs */}
         <div ref={hudRef} className="pointer-events-none absolute inset-x-0 bottom-[7%] z-20 text-center opacity-0">
           <div className="text-[26px] font-extrabold text-creme drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]">
-            Ex – und zurück aufs Pad!
+            Auf, ex, zu – zurück aufs Pad!
           </div>
           <span ref={hudLedRef} className="led mt-1 block text-5xl">
             0,00 s
