@@ -30,14 +30,13 @@ const DISPLAY = { l: 40.2, t: 5.3, w: 20.5, h: 8.6 };
 const CENTER = { x: 49.6, y: 48.1 };
 const LIGHTS = { l: 29.5, t: 86.1, w: 39.7, h: 6.2 };
 
-/** ShotRace-Fläschchen (Farben wie im Shop-Mix) */
-const SIDE_BOTTLES = [
-  { liquid: "#38B6FF", cap: "#2A7FD4", label: "#BDE6FF" }, // Ice
-  { liquid: "#F4F1F6", cap: "#8E5BC9", label: "#D9C6F0" }, // Sahne
-  { liquid: "#F08A2C", cap: "#B85A12", label: "#F6C089" }, // Feige
-  { liquid: "#E8283C", cap: "#B01528", label: "#F49AA5" }, // Kirsch
-];
-const HERO_BOTTLE = { liquid: "#5BD62A", cap: "#3FB31C", label: "#D7E83A" }; // Sauer
+/**
+ * Echte Gschpusi-Fläschchen, freigestellt aus den Webshop-Packshots
+ * (public/brand/shots, je 86 × 270 px).
+ */
+const BW = 29;
+const BH = 90;
+const SIDE_BOTTLES = ["ice", "sahne", "krauter", "kirsch"] as const;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
@@ -51,49 +50,54 @@ const CAPTIONS: { from: number; to: number; text: string; sub?: string }[] = [
   { from: 0.37, to: 0.49, text: "Flasche drauf. Bereit?" },
 ];
 
-function Bottle({
-  liquid,
-  cap,
-  label,
-  liquidRef,
+function ShotImg({ src, className = "" }: { src: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      width={BW}
+      height={BH}
+      draggable={false}
+      className={`absolute inset-0 h-full w-full select-none ${className}`}
+    />
+  );
+}
+
+/** Seiten-Fläschchen: einfach das Produktfoto */
+function Bottle({ kind }: { kind: (typeof SIDE_BOTTLES)[number] }) {
+  return (
+    <div className="relative" style={{ width: BW, height: BH }}>
+      <ShotImg src={`/brand/shots/${kind}.webp`} />
+    </div>
+  );
+}
+
+/**
+ * Haupt-Flasche (Sauer) in drei Ebenen: Glas voll, Glas leer und der
+ * Schraubdeckel separat. Beim Trinken teilen sich voll/leer das Bild an der
+ * aktuellen Füllhöhe.
+ */
+function HeroBottle({
+  fullRef,
+  emptyRef,
   capRef,
 }: {
-  liquid: string;
-  cap: string;
-  label: string;
-  liquidRef?: (el: HTMLDivElement | null) => void;
-  capRef?: (el: HTMLDivElement | null) => void;
+  fullRef: (el: HTMLDivElement | null) => void;
+  emptyRef: (el: HTMLDivElement | null) => void;
+  capRef: (el: HTMLDivElement | null) => void;
 }) {
-  // Klarglas-Fläschchen wie die ShotRace Shots: langer Hals, Schraubdeckel,
-  // Etikett unten am Bauch.
   return (
-    <div className="relative h-[82px] w-[26px]">
-      {/* Glas: Hals + Schulter + Bauch */}
-      <div className="absolute left-[8.5px] top-[9px] h-[24px] w-[9px] rounded-t-[2px] bg-white/25" />
-      <div className="absolute bottom-0 left-0 h-[52px] w-[26px] overflow-hidden rounded-b-[5px] rounded-t-[12px] bg-white/20">
-        <div
-          ref={liquidRef}
-          className="absolute inset-x-0 bottom-0 top-[4px] origin-bottom"
-          style={{ background: `linear-gradient(90deg, ${liquid}bb, ${liquid} 45%, ${liquid}aa)` }}
-        />
-        {/* Etikett */}
-        <div
-          className="absolute inset-x-0 bottom-[4px] h-[26px] rounded-[2px]"
-          style={{ background: `linear-gradient(180deg, ${label}, ${label}dd)` }}
-        >
-          <div className="mx-auto mt-[4px] h-[7px] w-[7px] rounded-full bg-white/80" />
-          <div className="mx-auto mt-[3px] h-[3px] w-[16px] rounded bg-rot" />
-          <div className="mx-auto mt-[2px] h-[2px] w-[11px] rounded bg-black/40" />
-        </div>
-        {/* Glanzkante */}
-        <div className="absolute bottom-1 left-[4px] top-2 w-[3px] rounded bg-white/50" />
+    <div className="relative" style={{ width: BW, height: BH }}>
+      <div ref={fullRef} className="absolute inset-0">
+        <ShotImg src="/brand/shots/sauer-body.webp" />
       </div>
-      {/* Schraubdeckel */}
-      <div
-        ref={capRef}
-        className="absolute left-[7px] top-0 h-[11px] w-[12px] rounded-[3px]"
-        style={{ background: `linear-gradient(90deg, ${cap}, ${cap}cc)`, boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.2)" }}
-      />
+      <div ref={emptyRef} className="absolute inset-0" style={{ clipPath: "inset(0 0 100% 0)" }}>
+        <ShotImg src="/brand/shots/sauer-body-empty.webp" />
+      </div>
+      <div ref={capRef} className="absolute inset-0">
+        <ShotImg src="/brand/shots/sauer-cap.webp" />
+      </div>
     </div>
   );
 }
@@ -106,7 +110,8 @@ export function ScrollHero3D({ record }: { record: number | null }) {
   const worldRef = useRef<HTMLDivElement>(null);
   const padRef = useRef<HTMLDivElement>(null);
   const heroBottleRef = useRef<HTMLDivElement>(null);
-  const heroLiquidRef = useRef<HTMLDivElement | null>(null);
+  const heroEmptyRef = useRef<HTMLDivElement | null>(null);
+  const heroFullRef = useRef<HTMLDivElement | null>(null);
   const heroCapRef = useRef<HTMLDivElement | null>(null);
   const shadowRef = useRef<HTMLDivElement>(null);
   const contactGlowRef = useRef<HTMLDivElement>(null);
@@ -183,8 +188,11 @@ export function ScrollHero3D({ record }: { record: number | null }) {
         heroBottleRef.current.style.opacity = String(drop > 0 ? 1 : 0);
         heroBottleRef.current.style.transform = `translate3d(0, 0, ${lift}px) rotateX(-90deg) rotateZ(${bottleTilt}deg)`;
       }
-      if (heroLiquidRef.current) {
-        heroLiquidRef.current.style.transform = `scaleY(${1 - drink})`;
+      if (heroEmptyRef.current && heroFullRef.current) {
+        // Flüssigkeit sinkt: oberhalb der Füllhöhe leeres Glas, darunter voll
+        const level = drink <= 0 ? 0 : drink >= 1 ? 100 : 11 + drink * 49;
+        heroEmptyRef.current.style.clipPath = `inset(0 0 ${100 - level}% 0)`;
+        heroFullRef.current.style.clipPath = `inset(${level}% 0 0 0)`;
       }
       if (contactGlowRef.current) {
         contactGlowRef.current.style.opacity = String(range(p, 0.5, 0.52));
@@ -396,16 +404,18 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                 ref={heroBottleRef}
                 className="absolute opacity-0"
                 style={{
-                  left: cx - 13,
-                  top: cy - 82,
+                  left: cx - BW / 2,
+                  top: cy - BH,
                   transformOrigin: "50% 100%",
                   transformStyle: "preserve-3d",
                 }}
               >
-                <Bottle
-                  {...HERO_BOTTLE}
-                  liquidRef={(el) => {
-                    heroLiquidRef.current = el;
+                <HeroBottle
+                  fullRef={(el) => {
+                    heroFullRef.current = el;
+                  }}
+                  emptyRef={(el) => {
+                    heroEmptyRef.current = el;
                   }}
                   capRef={(el) => {
                     heroCapRef.current = el;
@@ -413,8 +423,8 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                 />
               </div>
 
-              {/* Weitere ShotRace Shots vor dem Pad */}
-              {SIDE_BOTTLES.map((b, i) => (
+              {/* Weitere ShotRace Shots hinter dem Pad */}
+              {SIDE_BOTTLES.map((kind, i) => (
                 <div
                   key={i}
                   ref={(el) => {
@@ -422,12 +432,13 @@ export function ScrollHero3D({ record }: { record: number | null }) {
                   }}
                   className="absolute opacity-0"
                   style={{
-                    left: PW / 2 - 13 + (i - 1.5) * 44,
-                    top: PH + 26 - 82,
+                    // hinter dem Pad, links/rechts vom Display – Lichter bleiben frei
+                    left: PW / 2 - BW / 2 + [-128, -88, 88, 128][i],
+                    top: -14 - BH,
                     transformOrigin: "50% 100%",
                   }}
                 >
-                  <Bottle {...b} />
+                  <Bottle kind={kind} />
                 </div>
               ))}
             </div>
