@@ -21,7 +21,8 @@ Drink Check-in (Social). Next.js 14 (App Router, TS) + Supabase, Deployment Verc
 
 ## Architektur-Regeln
 - **Design-System**: Tokens in `tailwind.config.ts` + `globals.css`. LED-Zeit immer
-  über `<LedTime>` (Gold, Glow, Komma-Dezimal, z. B. `3,42 s`).
+  über `<LedTime>` (Rot `#FF3B30` wie das echte SpeedPad-Display, Glow,
+  Komma-Dezimal, z. B. `3,42 s`). Gold bleibt für Admin/Auszeichnungen.
 - **Supabase-Clients** (`src/lib/supabase/`): `client` (Browser), `server`
   (RLS-Session), `createAdminClient` (Service-Role – NUR serverseitig!).
 - **Sicherheit**: `SUPABASE_SERVICE_ROLE_KEY` nie im Client. Öffentliche Daten nur

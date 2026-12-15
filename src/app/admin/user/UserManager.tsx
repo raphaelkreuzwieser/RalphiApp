@@ -63,7 +63,7 @@ export function UserManager({ users }: { users: UserRow[] }) {
               </div>
               <div className="text-xs text-muted">
                 {u.fullName} · {u.countryId} · Bestzeit:{" "}
-                <span className="text-gold">{formatSeconds(u.bestTime)}</span>
+                <span className="led">{formatSeconds(u.bestTime)}</span>
               </div>
             </div>
             <div className="flex gap-1.5">

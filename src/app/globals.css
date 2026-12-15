@@ -12,6 +12,7 @@
   --rot-dark: #b01528;
   --bussi: #ff8fa3;
   --gold: #ffb347;
+  --led: #ff3b30; /* Zeitmessung: rotes LED-Display wie am echten SpeedPad */
   --creme: #fff3ee;
   --muted: #b98e97;
 
@@ -40,13 +41,13 @@ body {
 }
 
 @layer components {
-  /* LED-Zeitanzeige wie am echten Shotrace Pack:
-     Monospace, fett, Gold, leichter Glow, tabular-nums. */
+  /* LED-Zeitanzeige wie am echten Shotrace SpeedPad:
+     Monospace, fett, Rot (7-Segment-Display), Glow, tabular-nums. */
   .led {
     font-family: theme("fontFamily.mono");
     font-weight: 800;
-    color: var(--gold);
-    text-shadow: 0 0 12px rgba(255, 179, 71, 0.55);
+    color: var(--led);
+    text-shadow: 0 0 12px rgba(255, 59, 48, 0.6);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
   }
@@ -85,4 +86,17 @@ body {
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
+}
+
+/* Shot-Bar: Fläschchen wackeln beim Drüberfahren leicht (wie an der Stange) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shot-swing:hover img {
+    animation: shot-swing 0.9s ease-in-out;
+  }
+}
+@keyframes shot-swing {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 4deg; }
+  60% { rotate: -3deg; }
+  85% { rotate: 1deg; }
 }

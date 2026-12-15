@@ -62,13 +62,14 @@ Linien/Border:    #42222C
 Gschpusi-Rot:     #E8283C   (Primär-Buttons, aktive Zustände)
 Rot dunkel:       #B01528
 Bussi-Rosa:       #FF8FA3   (Akzente, Social-Elemente)
-Gold:             #FFB347   (Zeitmessung, Admin, Auszeichnungen)
+Gold:             #FFB347   (Admin, Auszeichnungen)
+LED-Rot:          #FF3B30   (Zeitmessung – Änderung 12/2026, siehe unten)
 Creme:            #FFF3EE   (Text)
 Gedämpft:         #B98E97   (Sekundärtext)
 ```
 
 ### Signature-Element: LED-Zeitanzeige
-Alle Zeiten werden im "LED-Display-Stil" dargestellt wie am echten Shotrace Pack: Monospace, fett, Gold (#FFB347), leichter Glow (`text-shadow: 0 0 12px rgba(255,179,71,0.55)`), tabular-nums. Format: Komma als Dezimaltrennzeichen, z. B. `3,42 s`.
+Alle Zeiten werden im "LED-Display-Stil" dargestellt wie am echten Shotrace Pack: Monospace, fett, Rot (#FF3B30), leichter Glow (`text-shadow: 0 0 12px rgba(255,59,48,0.6)`), tabular-nums. *(Änderung 12/2026 mit Freigabe: ursprünglich Gold #FFB347 – das echte SpeedPad-Display leuchtet aber rot.)* Format: Komma als Dezimaltrennzeichen, z. B. `3,42 s`.
 
 ### Logos (Shopify-CDN, direkt verwendbar)
 ```

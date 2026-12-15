@@ -11,7 +11,7 @@ const sizeClasses: Record<LedTimeSize, string> = {
 
 /**
  * Signature-Element: LED-Zeitanzeige wie am echten Shotrace Pack.
- * Gold, Monospace, Glow, tabular-nums. Format 3,42 s.
+ * Rot (wie das echte 7-Segment-Display), Monospace, Glow, tabular-nums. Format 3,42 s.
  */
 export function LedTime({
   seconds,
