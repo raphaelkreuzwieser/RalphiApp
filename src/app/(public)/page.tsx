@@ -3,6 +3,7 @@ import { Trophy, ArrowRight } from "lucide-react";
 import { LOGOS, EXTERNAL_LINKS, AGE_NOTICE } from "@/lib/assets";
 import { Card, Btn, SectionTitle } from "@/components/ui";
 import { LedTime } from "@/components/LedTime";
+import { ScrollHero3D } from "@/components/ScrollHero3D";
 import { getRanking } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -21,20 +22,12 @@ export default async function LandingPage() {
   const topRows = rows.slice(0, 5);
 
   return (
-    <div className="px-5 pb-10 pt-8">
-      {/* Hero */}
+    <div>
+      {/* Hero: scroll-gesteuerte 3D-Fahrt über die Bar bis zum Europarekord */}
+      <ScrollHero3D record={europaRekord} />
+
+      <div className="px-5 pb-10">
       <div className="text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={LOGOS.shotrace} alt="Gschpusi Shot Race" className="mx-auto w-[260px]" />
-        <p className="mt-3 text-[15px] text-bussi">Wie schnell bist du? Beweis es. 🏁</p>
-
-        <div className="mt-6">
-          <div className="text-[11px] font-bold tracking-[0.2em] text-muted">
-            AKTUELLER EUROPAREKORD
-          </div>
-          <LedTime seconds={europaRekord} size="xl" className="mt-1 block" />
-        </div>
-
         <div className="mt-7 flex flex-col gap-2.5">
           <Link href="/registrieren">
             <Btn className="w-full">
@@ -143,6 +136,7 @@ export default async function LandingPage() {
         <Link href="/agb" className="underline">
           AGB
         </Link>
+      </div>
       </div>
     </div>
   );
